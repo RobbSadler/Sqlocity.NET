@@ -73,6 +73,12 @@ ipch/
 *.sdf
 *.cachefile
 
+# Visual Studio Code
+.vs/
+
+# nuget
+.nuget-cache/
+
 # Visual Studio profiler
 *.psess
 *.vsp
