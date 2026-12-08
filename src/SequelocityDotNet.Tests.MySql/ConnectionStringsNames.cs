@@ -35,9 +35,7 @@ namespace SequelocityDotNet.Tests.MySql
 
             if ( connectionStringSettings == null )
             {
-                var environmentVariableValue = Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.Process )
-                                          ?? Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.User )
-                                          ?? Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.Machine );
+                var environmentVariableValue = GetEnvironmentVariableValue( environmentVariableName );
 
                 if ( environmentVariableValue != null )
                 {
@@ -57,6 +55,13 @@ namespace SequelocityDotNet.Tests.MySql
 
                 throw new Exception( message );
             }
+        }
+
+        private static string GetEnvironmentVariableValue( string environmentVariableName )
+        {
+            return Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.Process )
+                ?? Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.User )
+                ?? Environment.GetEnvironmentVariable( environmentVariableName, EnvironmentVariableTarget.Machine );
         }
     }
 }

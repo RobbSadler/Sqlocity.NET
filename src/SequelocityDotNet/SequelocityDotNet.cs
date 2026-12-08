@@ -344,7 +344,7 @@ namespace SequelocityDotNet
                 throw new ArgumentNullException( "dbProviderFactoryInvariantName" );
             }
 
-            DbProviderFactory dbProviderFactory = DbProviderFactories.GetFactory( dbProviderFactoryInvariantName );
+            DbProviderFactory dbProviderFactory = GetDbProviderFactoryByInvariantName( dbProviderFactoryInvariantName );
 
             DbConnection connection = dbProviderFactory.CreateConnection();
 
@@ -356,6 +356,72 @@ namespace SequelocityDotNet
             connection.ConnectionString = connectionString;
 
             return connection;
+        }
+
+        private static DbProviderFactory GetDbProviderFactoryByInvariantName( string dbProviderFactoryInvariantName )
+        {
+            var providerFactoriesType = Type.GetType( "System.Data.Common.DbProviderFactories, System.Data.Common", false );
+
+            if ( providerFactoriesType != null )
+            {
+                var getFactoryMethod = providerFactoriesType.GetMethod( "GetFactory", new[] { typeof( string ) } );
+
+                if ( getFactoryMethod != null )
+                {
+                    var dbProviderFactory = getFactoryMethod.Invoke( null, new object[] { dbProviderFactoryInvariantName } ) as DbProviderFactory;
+
+                    if ( dbProviderFactory != null )
+                        return dbProviderFactory;
+                }
+            }
+
+            string providerFactoryTypeName = null;
+
+            switch ( dbProviderFactoryInvariantName )
+            {
+                case "System.Data.SqlClient":
+                    providerFactoryTypeName = "System.Data.SqlClient.SqlClientFactory, System.Data.SqlClient";
+                    break;
+                case "System.Data.SQLite":
+                    providerFactoryTypeName = "System.Data.SQLite.SQLiteFactory, System.Data.SQLite";
+                    break;
+                case "MySql.Data.MySqlClient":
+                    providerFactoryTypeName = "MySql.Data.MySqlClient.MySqlClientFactory, MySql.Data";
+                    break;
+                case "Npgsql":
+                    providerFactoryTypeName = "Npgsql.NpgsqlFactory, Npgsql";
+                    break;
+            }
+
+            if ( providerFactoryTypeName == null )
+                throw new DbProviderFactoryNotFoundException( "No DbProviderFactory could be found for the invariant name '" + dbProviderFactoryInvariantName + "'." );
+
+            var providerFactoryType = Type.GetType( providerFactoryTypeName, false );
+
+            if ( providerFactoryType == null )
+                throw new DbProviderFactoryNotFoundException( "No DbProviderFactory type could be loaded for the invariant name '" + dbProviderFactoryInvariantName + "'." );
+
+            var instanceField = providerFactoryType.GetField( "Instance", BindingFlags.Public | BindingFlags.Static );
+
+            if ( instanceField != null )
+            {
+                var fieldValue = instanceField.GetValue( null ) as DbProviderFactory;
+
+                if ( fieldValue != null )
+                    return fieldValue;
+            }
+
+            var instanceProperty = providerFactoryType.GetProperty( "Instance", BindingFlags.Public | BindingFlags.Static );
+
+            if ( instanceProperty != null )
+            {
+                var propertyValue = instanceProperty.GetValue( null, null ) as DbProviderFactory;
+
+                if ( propertyValue != null )
+                    return propertyValue;
+            }
+
+            throw new DbProviderFactoryNotFoundException( "No DbProviderFactory instance could be loaded for the invariant name '" + dbProviderFactoryInvariantName + "'." );
         }
 
         /// <summary>Global <see cref="DatabaseCommand" /> configuration settings.</summary>
@@ -628,6 +694,19 @@ namespace SequelocityDotNet
         public static DatabaseCommand AddParameter( this DatabaseCommand databaseCommand, string parameterName, object parameterValue, DbType dbType )
         {
             databaseCommand.DbCommand.AddParameter( parameterName, parameterValue, dbType );
+
+            return databaseCommand;
+        }
+
+        /// <summary>Adds a nullable <see cref="DbParameter" /> to the <see cref="DatabaseCommand" />.</summary>
+        /// <param name="databaseCommand"><see cref="DatabaseCommand" /> instance.</param>
+        /// <param name="parameterName">Parameter name.</param>
+        /// <param name="parameterValue">Parameter value.</param>
+        /// <param name="dbType">Parameter type.</param>
+        /// <returns>The given <see cref="DatabaseCommand" /> instance.</returns>
+        public static DatabaseCommand AddNullableParameter( this DatabaseCommand databaseCommand, string parameterName, object parameterValue, DbType dbType )
+        {
+            databaseCommand.DbCommand.AddNullableParameter( parameterName, parameterValue, dbType );
 
             return databaseCommand;
         }
@@ -2280,6 +2359,22 @@ namespace SequelocityDotNet
             dbCommand.Parameters.Add( parameter );
 
             return dbCommand;
+        }
+
+        /// <summary>Adds a nullable <see cref="DbParameter" /> to the <see cref="DbCommand" />.</summary>
+        /// <param name="dbCommand"><see cref="DbCommand" /> instance.</param>
+        /// <param name="parameterName">Parameter name.</param>
+        /// <param name="parameterValue">Parameter value.</param>
+        /// <param name="dbType">Parameter type.</param>
+        /// <returns>The given <see cref="DbCommand" /> instance.</returns>
+        public static DbCommand AddNullableParameter( this DbCommand dbCommand, string parameterName, object parameterValue, DbType dbType )
+        {
+            if ( parameterValue is string && String.IsNullOrWhiteSpace( parameterValue.ToString() ) )
+            {
+                parameterValue = null;
+            }
+
+            return dbCommand.AddParameter( parameterName, parameterValue, dbType );
         }
 
         /// <summary>Adds a list of <see cref="DbParameter" />s to the <see cref="DbCommand" />.</summary>

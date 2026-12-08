@@ -136,12 +136,12 @@ VALUES ( 'Superman' );
             } );
 
             // Act
-            TestDelegate action = async () => await Sequelocity.GetDatabaseCommand( ConnectionStringsNames.SqlServerConnectionString )
+            AsyncTestDelegate action = async () => await Sequelocity.GetDatabaseCommand( ConnectionStringsNames.SqlServerConnectionString )
                 .SetCommandText( "asdf;lkj" )
                 .ExecuteNonQueryAsync();
 
             // Assert
-            Assert.Throws<System.Data.SqlClient.SqlException>( action );
+            Assert.ThrowsAsync<System.Data.SqlClient.SqlException>( action );
             Assert.IsTrue( wasUnhandledExceptionEventHandlerCalled );
         }
     }

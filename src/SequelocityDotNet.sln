@@ -22,6 +22,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".nuget", ".nuget", "{390090
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SequelocityDotNet.Tests.PostgreSQL", "SequelocityDotNet.Tests.PostgreSQL\SequelocityDotNet.Tests.PostgreSQL.csproj", "{62E1B0B4-745A-45FD-8CD9-ECDE02A1714E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SequelocityDotNet.Tests.Net8", "SequelocityDotNet.Tests.Net8\SequelocityDotNet.Tests.Net8.csproj", "{0E30669B-1B6B-4C11-94E9-EED5A4E14B88}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -52,6 +54,10 @@ Global
 		{62E1B0B4-745A-45FD-8CD9-ECDE02A1714E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{62E1B0B4-745A-45FD-8CD9-ECDE02A1714E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{62E1B0B4-745A-45FD-8CD9-ECDE02A1714E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0E30669B-1B6B-4C11-94E9-EED5A4E14B88}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0E30669B-1B6B-4C11-94E9-EED5A4E14B88}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0E30669B-1B6B-4C11-94E9-EED5A4E14B88}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0E30669B-1B6B-4C11-94E9-EED5A4E14B88}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
